@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creality SpacePi X4 — 双腔耗材干燥机</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* DJI Orange */
+            --dji-orange: #F68128;
+            --dji-orange-light: #FFAE66;
+            --theme-color: #F68128;
+            --bg-black: #000000;
+            --bg-dark: #111213;
+            --bg-white: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: "Noto Sans SC", system-ui, -apple-system, sans-serif;
+            background: var(--bg-black);
+            color: white;
+            line-height: 1.6;
+        }
+
+        /* 导航 - 全黑 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            background: rgba(0,0,0,0.95);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 48px;
+            z-index: 1000;
+        }
+
+        .navbar-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .navbar-logo {
+            width: 36px; height: 36px;
+            background: var(--theme-color);
+            border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 800; font-size: 16px;
+        }
+        .navbar-title { color: white; font-size: 18px; font-weight: 600; }
+        .navbar-nav { display: flex; gap: 32px; }
+        .navbar-nav a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 14px; transition: color 0.3s; }
+        .navbar-nav a:hover { color: white; }
+        .navbar-btn {
+            background: var(--theme-color);
+            color: white;
+            padding: 8px 24px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Hero - 全屏深色 */
+        .hero {
+            min-height: 100vh;
+            background: var(--bg-black);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 64px;
+            position: relative;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: center;
+            max-width: 1440px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* 左侧文字 */
+        .hero-text { padding-top: 64px; }
+
+        .hero-eyebrow {
+            font-size: 16px;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 12px;
+        }
+
+        .hero-title {
+            font-size: 72px;
+            font-weight: 800;
+            line-height: 1.05;
+            margin-bottom: 16px;
+            background: linear-gradient(90deg, #F68128 0%, #FFAE66 52%, #F68128 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 28px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .hero-desc {
+            font-size: 16px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 32px;
+            max-width: 480px;
+            line-height: 1.7;
+        }
+
+        .hero-btns { display: flex; gap: 16px; }
+
+        .btn-buy {
+            background: var(--theme-color);
+            color: white;
+            padding: 14px 32px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-buy:hover { background: #BE4E04; }
+
+        .btn-watch {
+            background: transparent;
+            color: white;
+            padding: 14px 32px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-watch:hover { background: rgba(255,255,255,0.1); }
+
+        /* 右侧大图 */
+        .hero-img {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero-img img {
+            width: 100%;
+            max-width: 550px;
+            height: auto;
+        }
+
+        /* 底部8个功能点 */
+        .feature-dots {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 24px;
+        }
+
+        .feature-dot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+
+        .feature-dot:hover { opacity: 1; }
+
+        .feature-dot-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .feature-dot-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .feature-dot-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+            white-space: nowrap;
+        }
+
+        /* Section - insta360 风格 */
+        .section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 96px 64px;
+        }
+
+        .section.dark { background: var(--bg-dark); }
+        .section.black { background: var(--bg-black); }
+        .section.white { background: var(--bg-white); color: #212529; }
+
+        .section-content {
+            max-width: 1440px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: center;
+        }
+
+        .section.reverse .section-content { direction: rtl; }
+        .section.reverse .section-content > * { direction: ltr; }
+
+        /* 文字区域 */
+        .section-text { padding: 32px 0; }
+
+        .section-label {
+            font-size: 14px;
+            color: var(--theme-color);
+            font-weight: 600;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.15;
+        }
+
+        .section-title span {
+            background: linear-gradient(90deg, #F68128 0%, #FFAE66 52%, #F68128 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-desc {
+            font-size: 16px;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.8;
+        }
+
+        .section.white .section-desc { color: #6c757d; }
+
+        /* 图片区域 */
+        .section-media img {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+        }
+
+        /* 全宽区块 */
+        .section-full {
+            text-align: center;
+            padding: 120px 64px;
+        }
+
+        .section-full .section-desc {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* 规格表格 */
+        .specs-table {
+            width: 100%;
+            max-width: 800px;
+            margin: 48px auto 0;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .specs-table td {
+            padding: 18px 24px;
+            font-size: 14px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .specs-table td:first-child { color: #666; background: #f9f9f9; width: 40%; }
+        .specs-table td:last-child { color: #212529; font-weight: 600; }
+        .specs-table tr:last-child td { border-bottom: none; }
+
+        /* CTA */
+        .cta {
+            background: var(--bg-black);
+            padding: 120px 64px;
+            text-align: center;
+        }
+
+        .cta-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .cta-title span {
+            background: linear-gradient(90deg, #F68128 0%, #FFAE66 52%, #F68128 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cta-desc {
+            font-size: 18px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 40px;
+        }
+
+        .cta-btn {
+            background: var(--theme-color);
+            color: white;
+            padding: 18px 48px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-black);
+            padding: 32px 64px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .footer-content {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-text { color: rgba(255,255,255,0.4); font-size: 13px; }
+        .footer-links a { color: rgba(255,255,255,0.4); text-decoration: none; font-size: 13px; margin-left: 24px; }
+        .footer-links a:hover { color: var(--theme-color); }
+
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .hero-content, .section-content { grid-template-columns: 1fr; gap: 40px; }
+            .hero-text { order: 2; text-align: center; }
+            .hero-img { order: 1; }
+            .hero-btns { justify-content: center; }
+            .hero-desc { margin: 0 auto 32px; }
+            .hero-title { font-size: 48px; }
+            .section-title { font-size: 36px; }
+            .feature-dots { flex-wrap: wrap; justify-content: center; }
+        }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 0 20px; }
+            .navbar-nav { display: none; }
+            .hero { padding: 100px 20px 120px; }
+            .hero-title { font-size: 40px; }
+            .hero-subtitle { font-size: 20px; }
+            .section, .cta { padding: 60px 20px; }
+            .feature-dots { display: none; }
+            .cta-title { font-size: 32px; }
+            .footer-content { flex-direction: column; gap: 16px; text-align: center; }
+            .footer-links { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航 -->
+    <nav class="navbar">
+        <a href="#" class="navbar-brand">
+            <div class="navbar-logo">C</div>
+            <span class="navbar-title">Creality</span>
+        </a>
+        <div class="navbar-nav">
+            <a href="#spools">一次干燥4卷</a>
+            <a href="#heating">85°C高温</a>
+            <a href="#specs">规格参数</a>
+        </div>
+        <a href="#buy" class="navbar-btn">立即购买</a>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <p class="hero-eyebrow">双腔耗材干燥机</p>
+                <h1 class="hero-title">SpacePi X4</h1>
+                <p class="hero-subtitle">Dry More, Create More</p>
+                <p class="hero-desc">
+                    一次干燥4卷耗材，85°C高温满足工程耗材需求。
+                    200W+200W PTC双加热系统，告别受潮困扰。
+                </p>
+                <div class="hero-btns">
+                    <a href="#buy" class="btn-buy">立即购买</a>
+                    <a href="#" class="btn-watch">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        观看视频
+                    </a>
+                </div>
+            </div>
+            <div class="hero-img">
+                <img src="https://cdn.creality.com/product-detial/us/creality-spacepi-x4/9328370e41630deaa62c78b10f6647aa_1080x.jpg" alt="SpacePi X4">
+            </div>
+        </div>
+
+        <!-- 底部8个功能点 -->
+        <div class="feature-dots">
+            <div class="feature-dot">
+                <div class="feature-dot-icon"><img src="https://cdn.creality.com/product-detial/us/creality-spacepi-x4/spacePix42-1.jpg" alt=""></div>
+                <span class="feature-dot-label">4 Spools</span>
+            </div>
+            <div class="feature-dot">
+                <div class="feature-dot-icon"><img src="https://cdn.creality.com/product-detial/us/creality-spacepi-x4/spacePix42-2.jpg" alt=""></div>
+                <span class="feature-dot-label">85°C</span>
+            </div>
+            <div class="feature-dot">
+                <div class="feature-dot-icon"><img src="https://cdn.creality.com/product-detial/us/creality-spacepi-x4/spacePix42-3.jpg" alt=""></div>
+                <span class="feature-dot-label">Active Dry</span>
+            </div>
+            <div class="feature-dot">
+                <div class="feature-dot-icon"><img src="https://cdn.creality.com/product-detial/us/creality-spacepi-x4/spacePix42-4.jpg" alt=""></div>
+                <span class="feature-dot-label">Dual Heat</span>
+            </div>
+            <div class="feature-dot">
+                <div class="feature-dot-icon"><img src="https://cdn.creality.com/product-detial/us/creality-spacepi-x4/spacePix42-5.jpg" alt=""></div>
+                <span class="feature-dot-label">Desiccant</span>
+            </div>
+            <div class="feature-dot">
+                <div class="feature-dot-icon"><img src="https://cdn.creality.com/product-detial/us/creality-spacepi-x4/spacePix42-6.jpg" alt=""></div>
+                <span class="feature-dot-label">Silent</span>
+            </div>
+            <div class="feature-dot">
+                <div class="feature-dot-icon"><img src="https://cdn.creality.com/product-detial/us/creality-spacepi-x4/spacePix42-7.jpg" alt=""></div>
+                <span class="feature-dot-label">EDry UI</span>
+            </div>
+            <div class="feature-dot">
+                <div class="feature-dot-icon"><img src="https://cdn.creality.com/product-detial/us/creality-spacepi-x4/spacePix42-8.jpg" alt=""></div>
+                <span class="feature-dot-label">Safety</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 一次干燥4卷 -->
+    <section class="section dark" id="spools">
+        <div class="section-content">
+            <div class="section-text">
+                <div class="section-label">一次干燥4卷</div>
+                <h2 class="section-title">Dry <span>4 Spools</span> at Once</h2>
+                <p class="section-desc">
+                    一次干燥4卷耗材，同时满足多色打印需求。<br>
+                    轻松应对大批量打印，无需频繁更换耗材。
+                </p>
+            </div>
+            <div class="section-media">
+                <img src="https://cdn.creality.com/product-detial/us/creality-spacepi-x4/spacePix42-1.jpg" alt="4 Spools">
+            </div>
+        </div>
+    </section>
+
+    <!-- 85°C高温 -->
+    <section class="section black" id="heating">
+        <div class="section-content section-reverse">
+            <div class="section-text">
+                <div class="section-label">85°C高温</div>
+                <h2 class="section-title">Up to <span>85°C</span></h2>
+                <p class="section-desc">
+                    200W+200W PTC双加热系统，显著提升加热效率。<br>
+                    最高85°C温度，满足PA、PAHT、PC等工程耗材需求。
+                </p>
+            </div>
+            <div class="section-media">
+                <img src="https://cdn.creality.com/product-detial/us/creality-spacepi-x4/spacePix42-2.jpg" alt="85°C">
+            </div>
+        </div>
+    </section>
+
+    <!-- 主动除湿 -->
+    <section class="section dark">
+        <div class="section-content">
+            <div class="section-text">
+                <div class="section-label">主动除湿</div>
+                <h2 class="section-title">Active <span>Dehumidification</span></h2>
+                <p class="section-desc">
+                    高效除湿系统，快速带走耗材内部水分。<br>
+                    主动循环除湿，保持腔内干燥环境。
+                </p>
+            </div>
+            <div class="section-media">
+                <img src="https://cdn.creality.com/product-detial/us/creality-spacepi-x4/spacePix42-3.jpg" alt="Active">
+            </div>
+        </div>
+    </section>
+
+    <!-- 双独立加热腔 -->
+    <section class="section black">
+        <div class="section-content section-reverse">
+            <div class="section-text">
+                <div class="section-label">双独立加热腔</div>
+                <h2 class="section-title">Dual <span>Chambers</span></h2>
+                <p class="section-desc">
+                    两个独立腔体，可分别控制温度和时间。<br>
+                    灵活应对不同耗材需求，互不干扰。
+                </p>
+            </div>
+            <div class="section-media">
+                <img src="https://cdn.creality.com/product-detial/us/creality-spacepi-x4/spacePix42-4.jpg" alt="Dual">
+            </div>
+        </div>
+    </section>
+
+    <!-- 为什么需要 -->
+    <section class="section-full black">
+        <div class="section-label">为什么需要 SpacePi X4?</div>
+        <h2 class="section-title" style="margin-top: 16px;">告别<span>受潮困扰</span></h2>
+        <p class="section-desc" style="margin-top: 24px;">
+            水分会毁掉您的耗材，可能造成拉丝、堵头、层移和附着力差等问题。<br>
+            SpacePi 去除湿气，恢复耗材最佳状态。<br>
+            85°C高温干燥工程耗材，可节省近 <span style="color: #F68128; font-weight: 600;">50%</span> 的时间。
+        </p>
+    </section>
+
+    <!-- 支持的耗材 -->
+    <section class="section-full white">
+        <div class="section-label">兼容耗材</div>
+        <h2 class="section-title">支持<span>多种耗材</span></h2>
+        <p class="section-desc" style="margin-top: 24px;">
+            PLA、ABS、PETG、TPU、PA、PAHT、PC、PA-CF 等<br>
+            各种常见3D打印耗材都能完美干燥
+        </p>
+    </section>
+
+    <!-- 技术规格 -->
+    <section class="section-full black" id="specs">
+        <div class="section-label">技术规格</div>
+        <h2 class="section-title">详细<span>参数</span></h2>
+        <table class="specs-table">
+            <tr><td>腔体数量</td><td>2</td></tr>
+            <tr><td>最大干燥卷数</td><td>4卷 (每腔2卷)</td></tr>
+            <tr><td>最高温度</td><td>85°C</td></tr>
+            <tr><td>加热功率</td><td>200W + 200W PTC</td></tr>
+            <tr><td>温度精度</td><td>±1°C</td></tr>
+            <tr><td>功率</td><td>420W</td></tr>
+            <tr><td>工作电压</td><td>220V</td></tr>
+            <tr><td>产品尺寸</td><td>420 × 280 × 180mm</td></tr>
+            <tr><td>产品重量</td><td>3.5kg</td></tr>
+        </table>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta" id="buy">
+        <h2 class="cta-title">升级您的 <span>3D打印体验</span></h2>
+        <p class="cta-desc">告别受潮耗材，让每一次打印都更加完美</p>
+        <a href="#" class="cta-btn">立即购买</a>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p class="footer-text">© 2024 Creality. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="#">隐私政策</a>
+                <a href="#">服务条款</a>
+                <a href="#">联系我们</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
